@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>寻音志 V1.0 · 中国民族音乐鉴赏与非遗传承教学</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">寻</span><div><strong>寻音志</strong><span>中国民族音乐交互式鉴赏与非遗传承教学系统 V1.0</span></div></div>
+  <nav id="nav">
+    <button data-view="dashboard" class="active">工作台</button>
+    <button data-view="audio">音频识别</button>
+    <button data-view="map">文化地图</button>
+    <button data-view="stems">分层鉴赏</button>
+    <button data-view="knowledge">知识图谱</button>
+    <button data-view="quiz">听辨训练</button>
+    <button data-view="fieldwork">非遗采集</button>
+    <button data-view="learning">学习评价</button>
+    <button data-view="class">课堂管理</button>
+  </nav>
+</header>
+<main>
+  <section id="view-dashboard" class="view active">
+    <h1>工作台</h1>
+    <div id="dash-cards" class="cards"></div>
+    <div class="panel">
+      <h2>最近学习记录</h2>
+      <div id="dash-latest">尚无学习记录</div>
+    </div>
+    <div class="panel">
+      <h2>教学流程</h2>
+      <ol class="steps">
+        <li>音频识别：选择示例音色或输入PCM采样，提取频谱特征并匹配民族乐器候选。</li>
+        <li>文化地图：按地理区域、乐器类别、音乐体裁与历史时期浏览专题与代表资源。</li>
+        <li>分层鉴赏：对合奏示例分轨独奏、静音、调节音量并查看频谱包络。</li>
+        <li>知识图谱：沿“作品—乐器—流派—区域—民俗—非遗”路径溯源并查看出处。</li>
+        <li>听辨训练：按题型组卷作答，查看关键片段与辨识依据。</li>
+        <li>非遗采集：登记田野采集记录，审核后纳入校本音乐资源库。</li>
+        <li>学习评价与课堂管理：五维能力、薄弱节点、复习任务与班级学情报告。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="view-audio" class="view">
+    <h1>民族音乐音频采集与智能识别</h1>
+    <div class="panel">
+      <div class="form-row">
+        <label>示例音色片段<select id="au-kind"></select></label>
+        <button id="au-run" class="primary">分析并识别</button>
+      </div>
+      <div id="au-msg" class="msg"></div>
+      <div class="two-col">
+        <div class="panel inner"><h2>特征可视化（色度与梅尔带）</h2><canvas id="au-canvas" width="520" height="280"></canvas></div>
+        <div class="panel inner"><h2>候选乐器与置信度</h2><div id="au-candidates" class="result"></div></div>
+      </div>
+      <div class="two-col">
+        <div class="panel inner"><h2>音频特征</h2><div id="au-features" class="result"></div></div>
+        <div class="panel inner"><h2>相似音乐资源</h2><div id="au-similar" class="result"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-map" class="view">
+    <h1>中国民族音乐交互式文化地图</h1>
+    <div class="panel">
+      <div class="form-row">
+        <label>地图图层<select id="map-layer"></select></label>
+        <label>筛选<select id="map-filter"><option value="">全部</option></select></label>
+        <button id="map-run" class="primary">切换图层</button>
+      </div>
+      <div id="map-msg" class="msg"></div>
+      <div class="two-col">
+        <div class="panel inner"><h2>区域与专题索引</h2><div id="map-tree"></div></div>
+        <div class="panel inner"><h2>地区详情与专题资源</h2><div id="map-detail" class="result">点击左侧省份或专题查看详情</div></div>
+      </div>
+      <div class="panel inner">
+        <h2>地区对比试听</h2>
+        <div class="form-row">
+          <label>地区一<select id="cmp-a"></select></label>
+          <label>地区二<select id="cmp-b"></select></label>
+          <button id="cmp-run" class="secondary">对比两地音乐文化</button>
+        </div>
+        <div id="cmp-result"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-stems" class="view">
+    <h1>民族乐器音色分离与分层鉴赏</h1>
+    <div class="panel">
+      <div class="form-row">
+        <label>合奏示例曲目<select id="st-piece"></select></label>
+        <button id="st-load" class="primary">载入音轨</button>
+        <button id="st-reset" class="secondary">恢复合奏</button>
+      </div>
+      <div id="st-msg" class="msg"></div>
+      <div id="st-stems" class="stem-grid"></div>
+      <div class="two-col">
+        <div class="panel inner"><h2>声部频谱包络</h2><canvas id="st-canvas" width="520" height="300"></canvas></div>
+        <div class="panel inner"><h2>混音状态</h2><div id="st-summary" class="result"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-knowledge" class="view">
+    <h1>地域文化知识图谱与音乐溯源</h1>
+    <div class="panel">
+      <div class="two-col">
+        <div class="panel inner"><h2>知识图谱总览</h2><canvas id="kg-canvas" width="560" height="380"></canvas></div>
+        <div class="panel inner">
+          <h2>实体检索与关联</h2>
+          <div class="form-row">
+            <label>搜索实体<input id="kg-search" placeholder="如 羌笛、二胡、秦腔"></label>
+            <button id="kg-search-btn" class="secondary">搜索</button>
+          </div>
+          <div id="kg-search-result" class="result"></div>
+          <div class="form-row" style="margin-top:8px">
+            <label>起点实体<select id="kg-from"></select></label>
+            <label>终点实体<select id="kg-to"></select></label>
+            <button id="kg-path" class="primary">查找关联路径</button>
+          </div>
+          <div id="kg-path-result" class="result"></div>
+        </div>
+      </div>
+      <div class="panel inner"><h2>实体详情与关联网络</h2><div id="kg-detail" class="result">点击下方实体查看关联与溯源路径</div></div>
+      <div class="panel inner"><h2>实体列表</h2><div id="kg-entities" class="entity-list"></div></div>
+    </div>
+  </section>
+
+  <section id="view-quiz" class="view">
+    <h1>民族音乐风格对比与交互式听辨训练</h1>
+    <div class="panel">
+      <div class="form-row">
+        <label>题型<select id="qz-type"><option value="all">综合（全部题型）</option></select></label>
+        <label>题目数量<select id="qz-count"><option value="4">4题</option><option value="6">6题</option><option value="10">10题</option></select></label>
+        <button id="qz-build" class="primary">生成听辨训练</button>
+      </div>
+      <div id="qz-msg" class="msg"></div>
+      <div id="qz-form"></div>
+      <div class="btn-row"><button id="qz-submit" class="primary">提交作答</button></div>
+      <div id="qz-result"></div>
+    </div>
+  </section>
+
+  <section id="view-fieldwork" class="view">
+    <h1>地方音乐非遗数字采集与校本资源建设</h1>
+    <div class="two-col">
+      <div class="panel">
+        <h2>新建田野采集记录</h2>
+        <div class="form-row">
+          <label>采集标题<input id="fw-title" value="汉江船工号子补充录音"></label>
+          <label>采集地区<input id="fw-region" value="陕西安康"></label>
+        </div>
+        <div class="form-row">
+          <label>类别<select id="fw-category"><option value="民歌">民歌</option><option value="戏曲">戏曲</option><option value="民族器乐">民族器乐</option><option value="传统说唱">传统说唱</option></select></label>
+          <label>采集人<input id="fw-collector" value="音乐学2301班 采风小组"></label>
+          <label>采集日期<input id="fw-date" value="2026-12-20"></label>
+        </div>
+        <div class="form-row">
+          <label>采集地点（经授权记录）<input id="fw-location" value="安康汉江沿岸"></label>
+          <label>关键词（逗号分隔）<input id="fw-keywords" value="陕南民歌,号子,汉江"></label>
+        </div>
+        <label style="display:block;font-size:12px;color:#4c5a60;margin-bottom:4px">内容说明<textarea id="fw-desc" rows="3">补充采集的船工号子与领唱帮腔说明，用于陕南民歌专题教学。</textarea></label>
+        <label style="display:block;font-size:12px;color:#4c5a60;margin-bottom:4px">媒资与授权说明<textarea id="fw-media" rows="2">录音1段（约2分钟），经演唱者口头授权用于教学。</textarea></label>
+        <div class="btn-row"><button id="fw-add" class="primary">登记采集记录</button></div>
+        <div id="fw-msg" class="msg"></div>
+      </div>
+      <div class="panel">
+        <h2>校本专题资源库</h2>
+        <div id="fw-topics"></div>
+        <div id="fw-resources" class="result"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>采集记录与审核</h2>
+      <div id="fw-records"></div>
+    </div>
+  </section>
+
+  <section id="view-learning" class="view">
+    <h1>个性化学习评价与薄弱节点诊断</h1>
+    <div class="panel">
+      <div class="form-row">
+        <label>学生<select id="ln-student"></select></label>
+        <button id="ln-load" class="primary">查看学习报告</button>
+      </div>
+      <div id="ln-msg" class="msg"></div>
+      <div id="ln-dims" class="dim-grid"></div>
+      <div class="two-col">
+        <div class="panel inner"><h2>薄弱知识点</h2><div id="ln-weak"></div></div>
+        <div class="panel inner"><h2>针对性复习任务</h2><div id="ln-tasks" class="result"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-class" class="view">
+    <h1>智慧课堂管理与班级学情报告</h1>
+    <div class="panel">
+      <div class="form-row">
+        <label>班级<select id="cm-class"></select></label>
+        <button id="cm-report" class="primary">生成班级学情报告</button>
+      </div>
+      <div id="cm-cards" class="cards"></div>
+      <div class="two-col">
+        <div class="panel inner"><h2>班级薄弱知识点分布</h2><div id="cm-weak"></div></div>
+        <div class="panel inner"><h2>五维平均能力与教学统计</h2><div id="cm-dims"></div></div>
+      </div>
+      <div class="panel inner"><h2>学生学情档案</h2><div id="cm-students"></div></div>
+      <div class="panel inner">
+        <h2>布置课堂任务（作业 / 专题考试 / 课堂听辨竞赛）</h2>
+        <div class="form-row">
+          <label>任务标题<input id="cm-asg-title" value="民族音乐听辨竞赛"></label>
+          <label>类型<select id="cm-asg-type"><option value="作业">作业</option><option value="专题考试">专题考试</option><option value="课堂听辨竞赛">课堂听辨竞赛</option></select></label>
+          <label>题量<input id="cm-asg-count" type="number" value="4" min="1" max="10"></label>
+          <label>截止日期<input id="cm-asg-due" value="2026-12-31"></label>
+          <button id="cm-asg-add" class="primary">布置任务</button>
+        </div>
+        <div id="cm-asg-msg" class="msg"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/app.js"></script>
+</body>
+</html>
